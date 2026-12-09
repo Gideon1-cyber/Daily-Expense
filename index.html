@@ -1,130 +1,44 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f5f7">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Daily Expense">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Daily Expense</title>
-<style>
-:root{--bg:#f5f5f7;--card:#fff;--ink:#171717;--muted:#777;--line:#e8e8ec;--accent:#1677ff;--green:#16834a;--orange:#b86a00;--red:#c43d3d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{padding:22px 18px 12px;max-width:760px;margin:auto}h1{font-size:28px;letter-spacing:-.7px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
-main{max-width:760px;margin:auto;padding:8px 14px 36px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.stat,.panel,.record{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:5px;letter-spacing:-.5px}
-.tabs{display:flex;background:#e9e9ed;padding:4px;border-radius:12px;margin:14px 0}.tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;color:#555;font-weight:600}.tabs button.active{background:white;color:#111;box-shadow:0 1px 4px #0001}
-h2{font-size:17px;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;font-size:13px;color:#555;margin:0 0 6px}
-input,select,textarea{width:100%;font:inherit;padding:12px;border:1px solid #dedee4;border-radius:11px;background:#fff;color:#171717;min-height:45px}
-textarea{min-height:78px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button.primary{width:100%;border:0;border-radius:12px;background:var(--accent);color:white;font-weight:650;padding:14px;font-size:16px;margin-top:8px}
-button.secondary,.smallbtn{border:1px solid var(--line);background:white;border-radius:10px;padding:9px 12px;color:#222}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.toolbar>*{flex:1}
-.record{margin:9px 0;padding:14px}.recordtop{display:flex;justify-content:space-between;gap:10px;align-items:center}.record strong{font-size:15px}.amount{font-size:20px;font-weight:700;margin:8px 0 4px}.meta{font-size:12px;color:var(--muted);line-height:1.6}.pill{font-size:11px;border-radius:99px;padding:5px 8px;background:#f0f0f2;white-space:nowrap}.pill.done{background:#e5f5eb;color:var(--green)}.pill.sent{background:#e8f1ff;color:#1763bd}.pill.pending{background:#fff2df;color:var(--orange)}
-.empty{text-align:center;color:var(--muted);padding:30px 10px}.hidden{display:none!important}.foot{font-size:11px;color:#888;text-align:center;padding:20px 0}
-.monthline{display:flex;justify-content:space-between;align-items:center;margin:12px 0}.monthline strong{font-size:22px}.hint{font-size:12px;color:var(--muted);line-height:1.5}
-@media(min-width:600px){main{padding-left:20px;padding-right:20px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.span2{grid-column:1/-1}}
-</style>
-</head>
-<body>
-<header><h1>Daily Expense</h1><p>日常费用 · 报销记录</p></header>
-<main>
- <section class="stats">
-  <div class="stat"><small>本月支出记录</small><strong id="monthTotal">¥0.00</strong></div>
-  <div class="stat"><small>待报销金额</small><strong id="pendingTotal">¥0.00</strong></div>
- </section>
- <nav class="tabs">
-  <button class="active" data-tab="add">记一笔</button><button data-tab="records">记录</button><button data-tab="summary">统计与备份</button>
- </nav>
- <section id="add">
-  <div class="panel">
-   <h2>新增费用</h2>
-   <form id="expenseForm">
-    <div class="formgrid">
-     <div class="field"><label for="date">日期</label><input id="date" type="date" required></div>
-     <div class="field"><label for="amount">金额</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
-     <div class="field"><label for="currency">币种</label><select id="currency"><option value="CNY">CNY · 人民币</option><option value="HKD">HKD · 港币</option><option value="USD">USD · 美元</option><option value="JPY">JPY · 日元</option></select></div>
-     <div class="field"><label for="category">费用类别</label><select id="category"></select></div>
-     <div class="field"><label for="payment">支付方式</label><select id="payment"><option>个人垫付</option><option>公司信用卡</option><option>公司现金</option><option>公司转账</option><option>其他</option></select></div>
-     <div class="field"><label for="project">所属项目</label><select id="project"><option>日常工作</option><option>项目研发</option><option>客户项目</option><option>供应商管理</option><option>商务出差</option><option>其他</option></select></div>
-     <div class="field"><label for="status">报销状态</label><select id="status"><option>待报销</option><option>已提交</option><option>已报销</option></select></div>
-     <div class="field"><label for="receipt">发票 / 收据</label><select id="receipt"><option>有</option><option>无</option><option>待补</option></select></div>
-     <div class="field span2"><label for="note">费用说明</label><textarea id="note" placeholder="例如：项目会议午餐、前往供应商工厂打车"></textarea></div>
-    </div>
-    <button class="primary" type="submit">保存记录</button>
-   </form>
-  </div>
- </section>
- <section id="records" class="hidden">
-  <div class="toolbar">
-   <input id="search" placeholder="搜索类别、项目或说明">
-   <select id="statusFilter"><option value="">全部状态</option><option>待报销</option><option>已提交</option><option>已报销</option></select>
-  </div>
-  <div id="recordList"></div>
- </section>
- <section id="summary" class="hidden">
-  <div class="panel">
-   <h2>月度统计</h2>
-   <div class="field"><label for="monthPick">选择月份</label><input id="monthPick" type="month"></div>
-   <div class="monthline"><span>当月记录金额（按币种分别统计）</span></div>
-   <div id="monthBreakdown"></div>
-   <div class="hint">不同币种不会自动换算，统计时分别显示，避免汇率误差。</div>
-  </div>
-  <div class="panel" style="margin-top:12px">
-   <h2>数据管理</h2>
-   <div class="toolbar"><button class="secondary" id="csvBtn">导出 CSV</button><button class="secondary" id="backupBtn">备份 JSON</button></div>
-   <div class="field"><label for="restoreFile">从 JSON 恢复备份</label><input id="restoreFile" type="file" accept=".json,application/json"></div>
-   <p class="hint">记录保存在当前手机浏览器本地。清除浏览器数据或更换设备前，请先备份 JSON。建议定期导出备份。</p>
-  </div>
- </section>
- <div class="foot">Daily Expense · 数据默认仅保存在本设备</div>
-</main>
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Daily Expense V2</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f2f7;color:#172033;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:850px;margin:auto;padding:20px 16px 60px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:30px;letter-spacing:-1px}h2{font-size:19px}section{background:white;border-radius:18px;padding:18px;margin:14px 0}button,input,select,textarea{font:inherit;border:1px solid #d7dbe2;border-radius:10px;padding:11px;min-width:0}button{background:#e9efff;color:#1755bc;border:0;cursor:pointer}button.primary{background:#1764e8;color:white}button.danger{color:#b42318;background:#fff0ee}label{display:grid;gap:5px;font-size:13px;color:#596579}input,select,textarea{width:100%;background:#fafafa;color:#172033}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}.total{font-size:25px;font-weight:700}.muted{color:#687386;font-size:13px}.record{border-top:1px solid #e5e7eb;padding:14px 0}.photos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.photos img{width:85px;height:85px;object-fit:cover;border-radius:9px}.photos button{padding:5px}a{color:#1764e8}#msg{white-space:pre-wrap;color:#1764e8}dialog{border:0;border-radius:15px;max-width:95vw}dialog img{max-width:85vw;max-height:75vh} @media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style></head><body><main><header><h1>Daily Expense <small style="font-size:13px">V2.0</small></h1><button id="lang">English</button></header><div id="msg" role="status"></div><section><div class="line"><h2 data-t="summary"></h2><input id="anchor" type="date" style="width:auto"></div><div class="line" id="periods"></div><div class="grid"><div><div class="muted">CNY</div><div class="total" id="cny"></div></div><div><div class="muted">USD</div><div class="total" id="usd"></div></div></div><p id="converted" class="muted"></p><div class="line"><button id="excel">Excel ↓</button><button id="pdf">PDF ↓</button><button id="zip">ZIP ↓</button></div></section>
+<section id="editor"><h2 id="formTitle"></h2><form id="form"><div class="grid"><label><span data-t="date"></span><input id="date" type="date" required></label><label><span data-t="amount"></span><input id="amount" type="number" min="0.01" step="0.01" required></label><label><span data-t="currency"></span><select id="currency"><option>CNY</option><option>USD</option></select></label><label><span data-t="rate"></span><input id="rate" type="number" min="0.0001" step="0.0001" required value="7.2"></label><label><span data-t="category"></span><select id="category"></select></label><label><span data-t="payment"></span><select id="payment"></select></label><label><span data-t="project"></span><input id="project"></label><label><span data-t="status"></span><select id="status"></select></label><label class="wide"><span data-t="notes"></span><textarea id="notes"></textarea></label><label class="wide"><span data-t="receipt"></span><input id="files" type="file" accept="image/*" multiple></label><label class="wide"><span data-t="camera"></span><input id="camera" type="file" accept="image/*" capture="environment"></label></div><div class="photos" id="draftPhotos"></div><div class="line"><button class="primary" type="submit" data-t="save"></button><button type="button" id="cancel" data-t="cancel"></button></div></form></section>
+<section><h2 data-t="records"></h2><input id="search" type="search"><div id="records"></div></section><section><h2 data-t="backup"></h2><div class="line"><button id="backup" data-t="backup"></button><label><span data-t="restore"></span><input id="restore" type="file" accept=".json"></label></div><p class="muted" data-t="local"></p></section><dialog id="viewer"><button onclick="this.parentNode.close()">×</button><div><img id="preview"></div></dialog></main>
 <script>
-const CATS=["餐饮","交通","住宿","差旅","办公用品","通讯费","招待费","采购","培训","其他"];
-const KEY="daily-expense-records-v1";
-let records=[];
-try{records=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){records=[]}
-const $=id=>document.getElementById(id);
-const today=new Date(); const iso=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
-$("date").value=iso(today); $("monthPick").value=iso(today).slice(0,7);
-$("category").innerHTML=CATS.map(x=>`<option>${x}</option>`).join("");
-function save(){localStorage.setItem(KEY,JSON.stringify(records));render()}
-function fmt(n){return Number(n||0).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function moneyByCurrency(list){const sums={};list.forEach(r=>sums[r.currency]=(sums[r.currency]||0)+Number(r.amount));return Object.entries(sums).map(([c,v])=>`${c} ${fmt(v)}`).join(" · ")||"—"}
-function render(){
- const m=iso(today).slice(0,7), monthRows=records.filter(r=>r.date.startsWith(m));
- $("monthTotal").textContent=moneyByCurrency(monthRows);
- $("pendingTotal").textContent=moneyByCurrency(records.filter(r=>r.status==="待报销"||r.status==="已提交"));
- const q=$("search").value.toLowerCase(), st=$("statusFilter").value;
- const shown=[...records].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).filter(r=>(!st||r.status===st)&&(!q||[r.category,r.project,r.note,r.payment].join(" ").toLowerCase().includes(q)));
- $("recordList").innerHTML=shown.length?shown.map(r=>`<article class="record">
-  <div class="recordtop"><strong>${esc(r.category)} · ${esc(r.project)}</strong><span class="pill ${r.status==="已报销"?"done":r.status==="已提交"?"sent":"pending"}">${esc(r.status)}</span></div>
-  <div class="amount">${esc(r.currency)} ${fmt(r.amount)}</div>
-  <div class="meta">${esc(r.date)}　·　${esc(r.payment)}　·　凭证：${esc(r.receipt)}</div>
-  ${r.note?`<div class="meta" style="margin-top:6px">${esc(r.note)}</div>`:""}
-  <div class="toolbar"><button class="smallbtn" onclick="cycleStatus('${r.id}')">更新状态</button><button class="smallbtn" onclick="removeRecord('${r.id}')">删除</button></div>
- </article>`).join(""):'<div class="empty">还没有符合条件的记录</div>';
- const sm=$("monthPick").value, rows=records.filter(r=>r.date.startsWith(sm));
- const currencies=[...new Set(rows.map(r=>r.currency))];
- $("monthBreakdown").innerHTML=currencies.length?currencies.map(c=>{let rr=rows.filter(r=>r.currency===c);return `<div class="monthline"><span>${c}</span><strong>${fmt(rr.reduce((s,r)=>s+Number(r.amount),0))}</strong></div><div class="meta">共 ${rr.length} 笔 · 待报销 ${rr.filter(r=>r.status!=="已报销").length} 笔</div>`}).join(""):'<div class="empty">该月份暂无记录</div>';
-}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("expenseForm").addEventListener("submit",e=>{e.preventDefault();const amount=Number($("amount").value);if(!(amount>0))return;
- records.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),created:Date.now(),date:$("date").value,amount,currency:$("currency").value,category:$("category").value,payment:$("payment").value,project:$("project").value,status:$("status").value,receipt:$("receipt").value,note:$("note").value.trim()});
- save();$("expenseForm").reset();$("date").value=iso(new Date());$("currency").value="CNY";$("status").value="待报销";$("receipt").value="有";switchTab("records");
-});
-window.cycleStatus=id=>{const r=records.find(x=>x.id===id);if(!r)return;r.status=({"待报销":"已提交","已提交":"已报销","已报销":"待报销"})[r.status];save()};
-window.removeRecord=id=>{if(confirm("确定删除这条记录？")){records=records.filter(r=>r.id!==id);save()}};
-function switchTab(tab){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["add","records","summary"].forEach(x=>$(x).classList.toggle("hidden",x!==tab));if(tab==="records")render()}
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
-$("search").addEventListener("input",render);$("statusFilter").addEventListener("change",render);$("monthPick").addEventListener("change",render);
-function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$("csvBtn").onclick=()=>{const cols=["date","category","amount","currency","payment","project","status","receipt","note"];const lines=[cols.join(","),...records.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))];download("daily-expense.csv","\ufeff"+lines.join("\r\n"),"text/csv;charset=utf-8")};
-$("backupBtn").onclick=()=>download("daily-expense-backup.json",JSON.stringify({version:1,exportedAt:new Date().toISOString(),records},null,2),"application/json");
-$("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text()),arr=Array.isArray(data)?data:data.records;if(!Array.isArray(arr))throw Error();if(confirm(`将导入 ${arr.length} 条记录，并与当前记录合并。继续？`)){records=[...records,...arr];save();alert("恢复完成")}}catch(err){alert("备份文件格式不正确")};e.target.value=""};
-render();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-</script>
-</body></html>
+const $=id=>document.getElementById(id), enc=new TextEncoder(), tr={summary:['报销汇总','Expense summary'],date:['日期','Date'],amount:['金额','Amount'],currency:['币种','Currency'],rate:['汇率 (1 USD = CNY)','Rate (1 USD = CNY)'],category:['类别','Category'],payment:['支付方式','Payment'],project:['项目','Project'],status:['报销状态','Status'],notes:['备注','Notes'],receipt:['选择凭证照片（可多张）','Select receipts (multiple)'],camera:['直接拍照','Take photo'],save:['保存记录','Save record'],cancel:['取消 / 新建','Cancel / New'],records:['报销记录','Records'],backup:['完整备份','Full backup'],restore:['恢复备份（合并）','Restore backup (merge)'],local:['数据与照片仅保存在当前设备的浏览器数据库。请定期备份；清除网站数据可能导致丢失。','Data and photos stay in this browser. Back up regularly; clearing site data may erase them.'],add:['新增报销','New expense'],edit:['编辑报销','Edit expense'],remove:['删除','Delete'],day:['按日','By Day'],week:['按周','By Week'],month:['按月','By Month'],all:['全部','All'],empty:['暂无记录','No records'],saved:['已保存','Saved'],search:['搜索项目、备注、类别','Search project, notes, category'],converted:['折算总额','Converted total']};
+const opts={category:[['Meals','餐饮'],['Transport','交通'],['Hotel','住宿'],['Flight','机票'],['Office','办公'],['Other','其他']],payment:[['Cash','现金'],['Card','银行卡'],['WeChat','微信'],['Alipay','支付宝'],['Other','其他']],status:[['Pending','待报销'],['Submitted','已提交'],['Reimbursed','已报销']]};
+let lang=localStorage.getItem('de2lang')==='en'?1:0, period='month', rows=[], draft=[], editing=null, db, busy=false;
+const t=k=>tr[k][lang], option=(k,v)=>{let a=opts[k].find(a=>a[0]===v);return a?(lang?a[0]:a[1]):v||''}, today=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, money=n=>Number(n).toFixed(2), uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(), msg=s=>$('msg').textContent=s;
+function openDB(){return new Promise((res,rej)=>{let q=indexedDB.open('DailyExpenseV2',1);q.onupgradeneeded=()=>q.result.createObjectStore('records',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function tx(mode,fn){return new Promise((res,rej)=>{let x=db.transaction('records',mode),q=fn(x.objectStore('records'));x.oncomplete=()=>res(q?.result);x.onerror=()=>rej(x.error);x.onabort=()=>rej(x.error)})}
+async function refresh(){rows=await tx('readonly',s=>s.getAll());rows.sort((a,b)=>b.date.localeCompare(a.date));render()}
+function range(){let a=$('anchor').value||today(), d=new Date(a+'T12:00:00'), start=a,end=a;if(period==='week'){d.setDate(d.getDate()-(d.getDay()+6)%7);start=today(d);d.setDate(d.getDate()+6);end=today(d)}if(period==='month'){start=a.slice(0,7)+'-01';end=today(new Date(d.getFullYear(),d.getMonth()+1,0))}return [start,end]}
+function selected(){let [a,b]=range();return rows.filter(r=>r.date>=a&&r.date<=b)}
+function totals(rs){return rs.reduce((a,r)=>{let n=+r.amount,k=+r.rate;a[r.currency]+=n;a.y+=r.currency==='CNY'?n:n*k;a.u+=r.currency==='USD'?n:n/k;return a},{CNY:0,USD:0,y:0,u:0})}
+function el(tag,text,cls){let e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){let b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+function photoList(parent,photos,editable){parent.replaceChildren();photos.forEach((p,i)=>{let box=el('div'),im=el('img');im.src=p.data;im.alt=p.name;im.onclick=()=>{$('preview').src=p.data;$('viewer').showModal()};box.append(im);if(editable)box.append(btn('×',()=>{draft.splice(i,1);photoList(parent,draft,true)},'danger'));parent.append(box)})}
+function render(){let rs=selected(),a=totals(rs);$('cny').textContent='¥'+money(a.CNY);$('usd').textContent='$'+money(a.USD);$('converted').textContent=t('converted')+': ¥'+money(a.y)+' / $'+money(a.u)+' · '+range().join(' — ');$('periods').replaceChildren(...['day','week','month'].map(k=>btn(t(k),()=>{period=k;render()},period===k?'primary':'')));let q=$('search').value.toLowerCase(),list=$('records');list.replaceChildren();let filtered=rows.filter(r=>[r.project,r.notes,r.category,option('category',r.category),r.date].join(' ').toLowerCase().includes(q));if(!filtered.length)list.append(el('p',t('empty')));for(let r of filtered){let div=el('div',undefined,'record'),line=el('div',undefined,'line');line.append(el('strong',option('category',r.category)+' · '+(r.currency==='CNY'?'¥':'$')+money(r.amount)),el('span',r.date,'muted'));div.append(line,el('p',[r.project,r.notes,option('status',r.status)].filter(Boolean).join(' · '),'muted'));let ph=el('div',undefined,'photos');photoList(ph,r.photos||[],false);div.append(ph,btn(t('edit'),()=>edit(r)),btn(t('remove'),async()=>{if(confirm(t('remove')+'?')){try{await tx('readwrite',s=>s.delete(r.id));await refresh()}catch(e){msg(e.message)}}},'danger'));list.append(div)}}
+function translate(){document.documentElement.lang=lang?'en':'zh';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('lang').textContent=lang?'中文':'English';$('search').placeholder=t('search');for(let k in opts){let v=$(k).value;$(k).replaceChildren(...opts[k].map(a=>{let o=el('option',lang?a[0]:a[1]);o.value=a[0];return o}));if(v)$(k).value=v}$('formTitle').textContent=t(editing?'edit':'add');render()}
+function reset(){editing=null;draft=[];$('form').reset();$('date').value=today();$('rate').value=localStorage.getItem('de2rate')||'7.2';$('formTitle').textContent=t('add');photoList($('draftPhotos'),draft,true)}
+function edit(r){editing=r.id;for(let k of ['date','amount','currency','rate','category','payment','project','status','notes'])$(k).value=r[k]??'';draft=[...(r.photos||[])];photoList($('draftPhotos'),draft,true);$('formTitle').textContent=t('edit');$('editor').scrollIntoView({behavior:'smooth'})}
+function readFile(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(f)})}
+async function addPhotos(e){busy=true;try{for(let f of e.target.files){if(!f.type.startsWith('image/'))continue;draft.push({name:f.name,type:f.type,data:await readFile(f)})}photoList($('draftPhotos'),draft,true);msg(lang?'Photos ready; save record to store.':'照片已读取，请保存记录以持久存储。')}catch(e){msg(e.message)}finally{busy=false;e.target.value=''}}
+$('files').onchange=addPhotos;$('camera').onchange=addPhotos;$('cancel').onclick=reset;$('lang').onclick=()=>{lang=1-lang;localStorage.setItem('de2lang',lang?'en':'zh');translate()};$('anchor').onchange=render;$('search').oninput=render;
+$('form').onsubmit=async e=>{e.preventDefault();if(busy||!db)return;let r={id:editing||uid(),photos:[...draft]};for(let k of ['date','amount','currency','rate','category','payment','project','status','notes'])r[k]=$(k).value;try{await tx('readwrite',s=>s.put(r));localStorage.setItem('de2rate',r.rate);reset();await refresh();msg(t('saved'))}catch(e){msg(e.message)}};
+function download(data,name,type){let b=data instanceof Blob?data:new Blob([data],{type}),url=URL.createObjectURL(b),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+// ZIP store format, CRC32, UTF-8 filenames
+const bytes=x=>typeof x==='string'?enc.encode(x):x, crcTable=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});
+function crc(b){let c=0xffffffff;for(let v of b)c=crcTable[(c^v)&255]^(c>>>8);return (c^0xffffffff)>>>0}
+function zip(entries){let parts=[],central=[],offset=0,cs=0;for(let [name,data] of entries){let n=bytes(name),b=bytes(data),c=crc(b),h=new Uint8Array(30),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,2048,true);v.setUint32(14,c,true);v.setUint32(18,b.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);let z=new Uint8Array(46),w=new DataView(z.buffer);w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,2048,true);w.setUint32(16,c,true);w.setUint32(20,b.length,true);w.setUint32(24,b.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);parts.push(h,n,b);central.push(z,n);offset+=h.length+n.length+b.length;cs+=z.length+n.length}let end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,cs,true);v.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'})}
+const esc=s=>String(s??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function table(rs){let a=totals(rs);return [['Date','Category','Amount','Currency','CNY/USD rate','CNY equivalent','USD equivalent','Payment','Project','Status','Notes','Receipt count'],...rs.map(r=>[r.date,option('category',r.category),+r.amount,r.currency,+r.rate,+(r.currency==='CNY'?+r.amount:r.amount*r.rate).toFixed(2),+(r.currency==='USD'?+r.amount:r.amount/r.rate).toFixed(2),option('payment',r.payment),r.project,option('status',r.status),r.notes,(r.photos||[]).length]),['TOTAL CNY','',a.CNY,'CNY'],['TOTAL USD','',a.USD,'USD'],['CONVERTED','','','','',+money(a.y),+money(a.u)]]}
+function xlsx(rs){let ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pr='http://schemas.openxmlformats.org/package/2006/relationships',xml='<?xml version="1.0" encoding="UTF-8"?>',sheet=table(rs).map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>{let a=String.fromCharCode(65+j)+(i+1);return typeof v==='number'?`<c r="${a}"><v>${v}</v></c>`:`<c r="${a}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}).join('')}</row>`).join('');return zip([['[Content_Types].xml',xml+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],['_rels/.rels',xml+`<Relationships xmlns="${pr}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],['xl/workbook.xml',xml+`<workbook xmlns="${ns}" xmlns:r="${rel}"><sheets><sheet name="Expenses" sheetId="1" r:id="rId1"/></sheets></workbook>`],['xl/_rels/workbook.xml.rels',xml+`<Relationships xmlns="${pr}"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],['xl/worksheets/sheet1.xml',xml+`<worksheet xmlns="${ns}"><cols><col min="1" max="12" width="20" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`]])}
+function decode(data){return Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0))}
+function imageLoad(src){return new Promise((res,rej)=>{let i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+// Raster PDF with one or more A4 pages, including receipt images.
+async function pdf(rs){let pages=[],c,ctx,y;function page(){c=document.createElement('canvas');c.width=1240;c.height=1754;ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#172033';ctx.font='bold 42px sans-serif';ctx.fillText('Daily Expense',70,85);ctx.font='25px sans-serif';ctx.fillText(range().join(' — '),70,130);y=190;pages.push(c)}function line(s){ctx.font='28px sans-serif';let text='';for(let ch of String(s)){if(ctx.measureText(text+ch).width>1100){if(y>1650)page();ctx.font='28px sans-serif';ctx.fillText(text,70,y);y+=42;text=''}text+=ch}if(y>1650)page();ctx.font='28px sans-serif';ctx.fillText(text,70,y);y+=42}page();let a=totals(rs);line(`CNY ¥${money(a.CNY)}   USD $${money(a.USD)}`);line(`${t('converted')}: ¥${money(a.y)} / $${money(a.u)}`);for(let r of rs){y+=20;line(`${r.date}  ${option('category',r.category)}  ${r.currency} ${money(r.amount)}`);line(`${t('rate')}: ${r.rate}  ${option('status',r.status)}  ${option('payment',r.payment)}`);line(`${r.project||''} ${r.notes||''}`);for(let p of r.photos||[]){try{let im=await imageLoad(p.data),scale=Math.min(1080/im.width,900/im.height,1),w=im.width*scale,h=im.height*scale;if(y+h>1660)page();ctx.drawImage(im,70,y,w,h);y+=h+35}catch{line('Receipt: '+p.name+' (image unavailable)')}}}let parts=[],offset=0,offsets=[0];function push(v){let b=bytes(v);parts.push(b);offset+=b.length}function obj(n,body){offsets[n]=offset;push(`${n} 0 obj\n`);for(let b of body)push(b);push('\nendobj\n')}push('%PDF-1.4\n');obj(1,['<< /Type /Catalog /Pages 2 0 R >>']);obj(2,[`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`]);pages.forEach((p,i)=>{let n=3+i*3,j=decode(p.toDataURL('image/jpeg',.85)),cmd='q 595 0 0 842 0 0 cm /Im0 Do Q';obj(n,[`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${n+1} 0 R >> >> /Contents ${n+2} 0 R >>`]);obj(n+1,[`<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`,j,'\nendstream']);obj(n+2,[`<< /Length ${cmd.length} >>\nstream\n${cmd}\nendstream`])});let x=offset;push(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`+offsets.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+const base=()=>`Daily-Expense-${period}-${range().join('_')}`;
+$('excel').onclick=()=>download(xlsx(selected()),base()+'.xlsx');$('pdf').onclick=async()=>{try{download(await pdf(selected()),base()+'.pdf')}catch(e){msg(e.message)}};$('zip').onclick=async()=>{try{let rs=selected(),entries=[['Expenses.xlsx',new Uint8Array(await xlsx(rs).arrayBuffer())],['Expenses.pdf',new Uint8Array(await pdf(rs).arrayBuffer())],['records.json',JSON.stringify(rs.map(({photos,...r})=>({...r,photos:photos.map(p=>p.name)})),null,2)]];rs.forEach((r,i)=>(r.photos||[]).forEach((p,j)=>entries.push([`receipts/${i+1}_${r.date}/${j+1}_${p.name.replace(/[\\/:*?"<>|]/g,'_')}`,decode(p.data)])));download(zip(entries),base()+'.zip')}catch(e){msg(e.message)}};
+$('backup').onclick=()=>download(JSON.stringify({version:2,records:rows}),`Daily-Expense-backup-${today()}.json`,'application/json');$('restore').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let data=JSON.parse(await f.text()),rs=data.records;if(data.version!==2||!Array.isArray(rs)||rs.some(r=>!r.id||! /^\d{4}-\d{2}-\d{2}$/.test(r.date)||!['CNY','USD'].includes(r.currency)||!(+r.amount>0)||!(+r.rate>0)||!Array.isArray(r.photos)||r.photos.some(p=>typeof p.data!=='string'||!p.data.startsWith('data:image/'))))throw Error('Invalid V2 backup');if(confirm(lang?'Merge backup? Matching IDs will be replaced.':'合并备份？相同 ID 的记录将被替换。')){await tx('readwrite',s=>{rs.forEach(r=>s.put(r))});await refresh();msg(t('saved'))}}catch(e){msg(e.message)}finally{e.target.value=''}};
+(async()=>{try{$('anchor').value=today();translate();reset();db=await openDB();await refresh();if(navigator.serviceWorker)navigator.serviceWorker.register('./sw.js').catch(e=>msg(e.message))}catch(e){msg(e.message)}})();
+</script></body></html>
